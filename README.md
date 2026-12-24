@@ -15,7 +15,7 @@ En otra terminal, para eventos compartidos:
 ```bash
 npm run server
 ```
-El cliente conecta con `http://localhost:3001` por defecto. Se puede cambiar mediante `VITE_SOCKET_URL`.
+Vite reenvía `/socket.io` al servidor local en `http://localhost:3001`.
 
 ## Funcionalidad inicial
 - Tablero táctico de 20 × 14 casillas.
@@ -27,7 +27,7 @@ El cliente conecta con `http://localhost:3001` por defecto. Se puede cambiar med
 
 ## Arquitectura objetivo
 - `src/engine`: motor de fórmulas, dados y resolución de acciones (portado como módulo independiente, con RNG inyectable).
-- `src/rulesets/2014` y `src/rulesets/2024`: reglas aisladas por edición.
+- `src/rulesets/2014.js` y `src/rulesets/2024.js`: reglas aisladas por edición.
 - `src/characters`: fichas completas, independientes del motor de acciones.
 - `src/battlemap`: tablero, tokens, medidas, plantillas y áreas.
 - `src/multiplayer`: sincronización, salas y eventos.
@@ -37,7 +37,7 @@ El cliente conecta con `http://localhost:3001` por defecto. Se puede cambiar med
 - El personaje declara explícitamente su edición de reglas.
 - El contenido homebrew puede ser exclusivo de una edición o compartido si se marca compatible.
 - El DM puede colocar áreas manualmente o generarlas desde acciones/conjuros.
-- El servidor deberá resolver las tiradas definitivas y emitir resultados auditables; el cliente no será autoridad de aleatoriedad.
+- El servidor resuelve las tiradas de prueba con aleatoriedad criptográfica; el cliente no envía totales.
 - Se reutilizarán conceptos y sintaxis del motor de `fichas-rol`, pero no su implementación de ficha.
 
 ## Estado
