@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { io } from "socket.io-client";
 import { BookOpen, CircleHelp, Dice5, Grid2X2, Heart, Map, Plus, ScrollText, Shield, Sparkles, Swords, Users, WandSparkles } from "lucide-react";
 import { getRuleset } from "./rulesets/index.js";
+import { abilityModifier, createCharacter, proficiencyBonus } from "./character/character.js";
 
 const socket = typeof window !== "undefined" ? io({ autoConnect: false }) : null;
-const initialStats = [{name:"FUE",score:16},{name:"DES",score:14},{name:"CON",score:14},{name:"INT",score:10},{name:"SAB",score:12},{name:"CAR",score:8}];
 const initialTokens = [{id:"hero",name:"Aventurero",x:4,y:4,color:"#e5a84b",kind:"player"},{id:"goblin",name:"Goblin",x:8,y:5,color:"#65a765",kind:"enemy"}];
 const spellTemplates = {
   "Bola de fuego": {shape:"circle",radius:4,color:"#f97316",label:"Bola de fuego",description:"Esfera de 20 pies (4 casillas de radio aprox.)"},
@@ -15,7 +15,13 @@ const spellTemplates = {
 function App() {
   const [edition,setEdition] = useState("2014");
   const [tab,setTab] = useState("board");
-  const [stats,setStats] = useState(initialStats);
+  const [character,setCharacter] = useState(()=>createCharacter({
+    edition: "2014",
+    identity: { name: "Aventurero", className: "Guerrero" },
+    progression: { level: 5 },
+    abilities: { FUE: 16, DES: 14, CON: 14, INT: 10, SAB: 12, CAR: 8 },
+    combat: { maxHp: 24, currentHp: 24, armorClass: 15, hitDice: "5d10" }
+  }));
   const [tokens,setTokens] = useState(initialTokens);
   const [areas,setAreas] = useState([]);
   const [selectedTool,setSelectedTool] = useState("select");
@@ -24,11 +30,10 @@ function App() {
   const [room,setRoom] = useState("mesa-demo");
   const [connected,setConnected] = useState(false);
   const [log,setLog] = useState(["Mesa creada. ¡Que comience la aventura!"]);
-  const [hp,setHp] = useState(24);
-  const [characterName,setCharacterName] = useState("Aventurero");
   const [manualRadius,setManualRadius] = useState(2);
-  const modifier = (score) => Math.floor((Number(score)-10)/2);
-  const prof = getRuleset(edition).proficiencyBonus(5);
+  const stats = getRuleset(edition).abilityScores.map(name => ({ name, score: character.abilities[name] }));
+  const modifier = abilityModifier;
+  const prof = proficiencyBonus(character.progression.level, edition);
   const activeToken = tokens.find(t=>t.id===selectedToken);
   const boardCells = useMemo(()=>Array.from({length:20*14},(_,i)=>({x:i%20,y:Math.floor(i/20)})),[]);
 
@@ -77,7 +82,7 @@ function App() {
   };
   const roll = (label,bonus=0) => {
     if (!socket?.connected) { addLog("Únete a la mesa para solicitar una tirada al servidor."); return; }
-    socket.emit("roll_request",{room,characterName,actionName:label,formula:`1d20 + (${Number(bonus)||0})`});
+    socket.emit("roll_request",{room,characterName:character.identity.name,actionName:label,formula:`1d20 + (${Number(bonus)||0})`});
   };
   const tabs=[{id:"board",label:"Tablero",icon:Map},{id:"character",label:"Personaje",icon:Shield},{id:"journal",label:"Registro",icon:ScrollText}];
 
@@ -113,7 +118,7 @@ function App() {
       <aside className="right-panel"><div className="panel-heading"><span>ESTADO DE MESA</span><Users size={15}/></div><div className="initiative-card"><span className="eyebrow">PERSONAJES EN ESCENA</span>{tokens.map(t=><button key={t.id} className="scene-token" onClick={()=>setSelectedToken(t.id)}><i style={{background:t.color}}/>{t.name}<span>{t.kind==="enemy"?"Enemigo":"Jugador"}</span></button>)}</div><div className="panel-divider"/><div className="panel-heading"><span>ÚLTIMOS EVENTOS</span></div><div className="mini-log">{log.slice(0,6).map((l,i)=><p key={i}>{l}</p>)}</div><button className="text-action" onClick={()=>setTab("journal")}>Ver registro completo →</button></aside>
     </section>}
 
-    {tab==="character" && <section className="character-layout"><div className="character-main"><div className="section-title"><div><span className="eyebrow">HOJA DE PERSONAJE</span><h1>Tu aventurero</h1></div><span className="edition-tag">Reglas {edition}</span></div><label className="field-label">NOMBRE DEL PERSONAJE</label><input className="character-name" value={characterName} onChange={e=>setCharacterName(e.target.value)}/><div className="stat-grid">{stats.map((s,i)=><div className="stat-card" key={s.name}><span>{s.name}</span><strong>{modifier(s.score)>=0?"+" : ""}{modifier(s.score)}</strong><input aria-label={`Puntuación ${s.name}`} type="number" min="1" max="30" value={s.score} onChange={e=>setStats(prev=>prev.map((v,j)=>j===i?{...v,score:Number(e.target.value)}:v))}/><button onClick={()=>roll(`Prueba de ${s.name}`,modifier(s.score))}>Tirar d20</button></div>)}</div><div className="combat-stats"><div><Heart/><span>Puntos de golpe</span><strong><input type="number" value={hp} onChange={e=>setHp(Number(e.target.value))}/></strong></div><div><Shield/><span>Clase de armadura</span><strong>15</strong></div><div><Dice5/><span>Competencia</span><strong>+{prof}</strong></div></div></div><aside className="character-side"><BookOpen size={22}/><h3>Ficha en construcción</h3><p>Esta primera base incluye características y tiradas. Añadiremos clases, trasfondos, equipo, conjuros, recursos, rasgos y progresión completa con reglas separadas por edición.</p><button className="primary-btn" onClick={()=>roll("Iniciativa",modifier(stats[1].score))}>Tirar iniciativa</button></aside></section>}
+    {tab==="character" && <section className="character-layout"><div className="character-main"><div className="section-title"><div><span className="eyebrow">HOJA DE PERSONAJE</span><h1>Tu aventurero</h1></div><span className="edition-tag">Reglas {edition}</span></div><label className="field-label">NOMBRE DEL PERSONAJE</label><input className="character-name" value={character.identity.name} onChange={e=>setCharacter(prev=>({...prev,identity:{...prev.identity,name:e.target.value}}))}/><div className="stat-grid">{stats.map((s,i)=><div className="stat-card" key={s.name}><span>{s.name}</span><strong>{modifier(s.score)>=0?"+" : ""}{modifier(s.score)}</strong><input aria-label={`Puntuación ${s.name}`} type="number" min="1" max="30" value={s.score} onChange={e=>setCharacter(prev=>({...prev,abilities:{...prev.abilities,[s.name]:Number(e.target.value)}}))}/><button onClick={()=>roll(`Prueba de ${s.name}`,modifier(s.score))}>Tirar d20</button></div>)}</div><div className="combat-stats"><div><Heart/><span>Puntos de golpe</span><strong><input type="number" value={character.combat.currentHp} onChange={e=>setCharacter(prev=>({...prev,combat:{...prev.combat,currentHp:Number(e.target.value)}}))}/></strong></div><div><Shield/><span>Clase de armadura</span><strong>15</strong></div><div><Dice5/><span>Competencia</span><strong>+{prof}</strong></div></div></div><aside className="character-side"><BookOpen size={22}/><h3>Ficha en construcción</h3><p>Esta primera base incluye características y tiradas. Añadiremos clases, trasfondos, equipo, conjuros, recursos, rasgos y progresión completa con reglas separadas por edición.</p><button className="primary-btn" onClick={()=>roll("Iniciativa",modifier(stats[1].score))}>Tirar iniciativa</button></aside></section>}
 
     {tab==="journal" && <section className="journal-layout"><div className="section-title"><div><span className="eyebrow">HISTORIAL COMPARTIDO</span><h1>Registro de la mesa</h1></div><button className="secondary-btn" onClick={()=>setLog([])}>Vaciar registro local</button></div>{log.map((entry,i)=><article className="log-entry" key={i}><span className="log-index">{String(log.length-i).padStart(2,"0")}</span><p>{entry}</p></article>)}</section>}
     <footer className="app-footer"><span>CRÓNICAS VTT <b>·</b> Prototipo de desarrollo</span><span>Tiradas d20 de prueba resueltas por el servidor.</span></footer>
