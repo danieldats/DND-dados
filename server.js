@@ -41,8 +41,8 @@ io.on("connection", socket => {
       const history = rooms.get(room) || [];
       history.push(entry);
       rooms.set(room, history.slice(-100));
-      io.to(room).emit("roll_result", { ...entry, total: result.total, trace: result.trace, diceResults: result.diceResults });
-      io.to(room).emit("table_event", entry);
+      socket.emit("roll_result", { ...entry, total: result.total, trace: result.trace, diceResults: result.diceResults });
+      socket.to(room).emit("table_event", entry);
     } catch (error) {
       socket.emit("roll_error", { message: error instanceof Error ? error.message : "No se pudo resolver la fórmula." });
     }
