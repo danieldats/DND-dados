@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { io } from "socket.io-client";
 import { BookOpen, CircleHelp, Dice5, Grid2X2, Heart, Map, Plus, ScrollText, Shield, Sparkles, Swords, Users, WandSparkles } from "lucide-react";
 
-const socket = typeof window !== "undefined" ? io(import.meta.env.VITE_SOCKET_URL || "http://localhost:3001", { autoConnect: false }) : null;
+const socket = typeof window !== "undefined" ? io({ autoConnect: false }) : null;
 const initialStats = [{name:"FUE",score:16},{name:"DES",score:14},{name:"CON",score:14},{name:"INT",score:10},{name:"SAB",score:12},{name:"CAR",score:8}];
 const initialTokens = [{id:"hero",name:"Aventurero",x:4,y:4,color:"#e5a84b",kind:"player"},{id:"goblin",name:"Goblin",x:8,y:5,color:"#65a765",kind:"enemy"}];
 const spellTemplates = {
@@ -35,6 +35,11 @@ function App() {
   const connectRoom = () => {
     if (!socket) return;
     if (!socket.connected) socket.connect();
+    socket.off("table_snapshot").on("table_snapshot", snapshot => {
+      setAreas((snapshot || []).filter(e=>e.type==="area").map(e=>e.area));
+      setTokens(prev => (snapshot || []).filter(e=>e.type==="token").reduce((list,e)=>list.map(t=>t.id===e.token.id?e.token:t),prev));
+      setLog((snapshot || []).filter(e=>e.type==="log").map(e=>e.message).reverse());
+    });
     socket.emit("join_room",room);
     socket.off("connect").on("connect",()=>setConnected(true));
     socket.off("disconnect").on("disconnect",()=>setConnected(false));
