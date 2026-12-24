@@ -26,12 +26,12 @@ El cliente conecta con `http://localhost:3001` por defecto. Se puede cambiar med
 - Selector de reglas 2014/2024 y registro de eventos.
 
 ## Arquitectura objetivo
-- `src/engine`: motor de fórmulas, dados y resolución de acciones.
+- `src/engine`: motor de fórmulas, dados y resolución de acciones (portado como módulo independiente, con RNG inyectable).
 - `src/rulesets/2014` y `src/rulesets/2024`: reglas aisladas por edición.
 - `src/characters`: fichas completas, independientes del motor de acciones.
 - `src/battlemap`: tablero, tokens, medidas, plantillas y áreas.
 - `src/multiplayer`: sincronización, salas y eventos.
-- `server/`: autoridad de partida, validación y aleatoriedad de tiradas.
+- `server.js`: salas y primera resolución autoritativa de tiradas mediante `node:crypto`.
 
 ## Decisiones importantes
 - El personaje declara explícitamente su edición de reglas.
@@ -41,4 +41,4 @@ El cliente conecta con `http://localhost:3001` por defecto. Se puede cambiar med
 - Se reutilizarán conceptos y sintaxis del motor de `fichas-rol`, pero no su implementación de ficha.
 
 ## Estado
-Prototipo inicial. La sincronización actual es un esqueleto de eventos y aún no debe considerarse segura ni persistente.
+Prototipo inicial. Las tiradas d20 de prueba ya se resuelven en el servidor con aleatoriedad criptográfica. La autorización de roles, validación completa de eventos, persistencia, pruebas automatizadas y ficha completa siguen pendientes; no debe considerarse aún una mesa de producción.
