@@ -35,6 +35,8 @@ function App() {
   const connectRoom = () => {
     if (!socket) return;
     if (!socket.connected) socket.connect();
+    socket.off("roll_result").on("roll_result", result => addLog(result.message));
+    socket.off("roll_error").on("roll_error", error => addLog(`Error de tirada: ${error.message}`));
     socket.off("table_snapshot").on("table_snapshot", snapshot => {
       setAreas((snapshot || []).filter(e=>e.type==="area").map(e=>e.area));
       setTokens(prev => (snapshot || []).filter(e=>e.type==="token").reduce((list,e)=>list.map(t=>t.id===e.token.id?e.token:t),prev));
@@ -73,9 +75,8 @@ function App() {
     }
   };
   const roll = (label,bonus=0) => {
-    const die=1+Math.floor(Math.random()*20), total=die+bonus;
-    const message=`${characterName}: ${label} — d20 (${die}) ${bonus>=0?"+":""}${bonus} = ${total}`;
-    addLog(message); publish({type:"log",message});
+    if (!socket?.connected) { addLog("Únete a la mesa para solicitar una tirada al servidor."); return; }
+    socket.emit("roll_request",{room,characterName,actionName:label,formula:`1d20 + (${Number(bonus)||0})`});
   };
   const tabs=[{id:"board",label:"Tablero",icon:Map},{id:"character",label:"Personaje",icon:Shield},{id:"journal",label:"Registro",icon:ScrollText}];
 
