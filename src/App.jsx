@@ -90,7 +90,7 @@ function App() {
     <header className="topbar">
       <div className="brand"><div className="brand-mark"><Swords size={21}/></div><div><strong>CRÓNICAS</strong><small>VIRTUAL TABLETOP</small></div></div>
       <nav className="main-nav">{tabs.map(t=><button key={t.id} className={tab===t.id?"nav-btn active":"nav-btn"} onClick={()=>setTab(t.id)}><t.icon size={16}/>{t.label}</button>)}</nav>
-      <div className="top-actions"><span className={connected?"connection online":"connection"}>{connected?"En línea":"Sin conectar"}</span><button className="edition-select" onClick={()=>setEdition(e=>e==="2014"?"2024":"2014")}>D&D 5e · {edition} <span>⌄</span></button></div>
+      <div className="top-actions"><span className={connected?"connection online":"connection"}>{connected?"En línea":"Sin conectar"}</span><button className="edition-select" onClick={()=>setEdition(e=>{const next=e==="2014"?"2024":"2014";setCharacter(prev=>({...prev,edition:next}));return next;})}>D&D 5e · {edition} <span>⌄</span></button></div>
     </header>
 
     <section className="campaign-strip"><div><span className="eyebrow">CAMPAÑA ACTIVA</span><strong>La cripta del dragón</strong></div><div className="room-connect"><Users size={15}/><input aria-label="Sala" value={room} onChange={e=>setRoom(e.target.value)}/><button onClick={connectRoom}>{connected?"Conectado":"Unirse a mesa"}</button></div></section>
