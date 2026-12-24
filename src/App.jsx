@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { io } from "socket.io-client";
 import { BookOpen, CircleHelp, Dice5, Grid2X2, Heart, Map, Plus, ScrollText, Shield, Sparkles, Swords, Users, WandSparkles } from "lucide-react";
+import { getRuleset } from "./rulesets/index.js";
 
 const socket = typeof window !== "undefined" ? io({ autoConnect: false }) : null;
 const initialStats = [{name:"FUE",score:16},{name:"DES",score:14},{name:"CON",score:14},{name:"INT",score:10},{name:"SAB",score:12},{name:"CAR",score:8}];
@@ -27,7 +28,7 @@ function App() {
   const [characterName,setCharacterName] = useState("Aventurero");
   const [manualRadius,setManualRadius] = useState(2);
   const modifier = (score) => Math.floor((Number(score)-10)/2);
-  const prof = 3;
+  const prof = getRuleset(edition).proficiencyBonus(5);
   const activeToken = tokens.find(t=>t.id===selectedToken);
   const boardCells = useMemo(()=>Array.from({length:20*14},(_,i)=>({x:i%20,y:Math.floor(i/20)})),[]);
 
