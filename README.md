@@ -15,7 +15,7 @@ En otra terminal, para eventos compartidos:
 ```bash
 npm run server
 ```
-El cliente Vite usa el servidor Socket.IO en el mismo origen durante desarrollo si se configura un proxy; la conexión realtime se terminará de configurar en la siguiente iteración.
+El cliente conecta con `http://localhost:3001` por defecto. Se puede cambiar mediante `VITE_SOCKET_URL`.
 
 ## Funcionalidad inicial
 - Tablero táctico de 20 × 14 casillas.
