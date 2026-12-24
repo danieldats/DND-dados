@@ -1,0 +1,23 @@
+{
+  "name": "Cronicas D&D VTT",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [5173, 3001],
+  "portsAttributes": {
+    "5173": {
+      "label": "VTT web",
+      "onAutoForward": "openPreview",
+      "visibility": "private"
+    },
+    "3001": {
+      "label": "Socket.IO",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "npm install",
+  "customizations": {
+    "vscode": {
+      "extensions": ["dbaeumer.vscode-eslint"]
+    }
+  }
+}
